@@ -6,7 +6,12 @@ from docx.shared import Pt
 
 root = Path(__file__).resolve().parent.parent
 report_path = root / "report" / "REPORT.docx"
+
 doc = Document(report_path)
+
+for paragraph in doc.paragraphs:
+    if paragraph.text.startswith("学生签名："):
+        paragraph.text = "学生姓名：胡春池      学号：2024280554      学生签名：________________      日期：______年____月____日"
 
 for level, text in (
     (1, "实验报告正文"),
