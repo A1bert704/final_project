@@ -2,6 +2,13 @@
 
 设计一台面向 AI Agents 的交换机。在有限并发容量下，按身份或能力寻找服务节点，转发任务、处理故障，并用数据解释自己的调度策略。个人完成，建议周期三周。采用本地模拟 Agent，标准库即可完成核心项目。
 
+## 课程文件
+
+- [下载学生任务书（Word）](AgentSwitch-PRD.docx?raw=true)
+- [下载深圳大学答题纸与报告模板（Word）](report/REPORT.docx?raw=true)
+
+在本地直接编辑 `report/REPORT.docx`，无需另写 Markdown 报告。公开版本不附手写签名或签名扫描件。签名页请留存，按课程通知另行提交。
+
 ## 开始实验
 
 ### 先看一次完整交换
@@ -48,13 +55,13 @@ git commit -m "完成交换机、验证和性能分析"
 git push
 ~~~
 
-在 GitHub 选择 Compare & pull request，目标为 jwentong/final_project 的 main。PR 标题严格使用 **现代交换期末-本人姓名-完整学号**，例如 `现代交换期末-示例同学-0000000000`。公开 PR 的标题和内容对外可见。每人保留一个开放 PR，后续推送到同一分支，核对机器人评论中的提交编号。最终版本以教师截止时锁定的开放 PR 为准。具体截止时间及展示安排以课程通知为准。
+在 GitHub 选择 Compare & pull request，目标为 jwentong/final_project 的 main。PR 标题严格使用 **现代交换期末-本人姓名-完整学号**，例如 `现代交换期末-示例同学-0000000000`。公开 PR 的标题和内容对外可见。每人保留一个开放 PR，后续推送到同一分支，如有机器人评论，请核对提交编号。若未收到回评，请保留本地测试输出与提交编号。最终版本以教师截止时锁定的开放 PR 为准。具体截止时间及展示安排以课程通知为准。
 
 ## 常见问题
 
 - Windows 找不到 python 时，试用 py -3.12 替代命令中的 python。macOS 或 Linux 可使用 python3。
 - 找不到脚本时，请在解压后的 final_project-main 或克隆后的 final_project 目录运行。ZIP 可用于体验，提交 PR 请通过 Fork 和 Clone 操作。
-- 普通 demo.py 需要先实现 student.py。若提示“动作必须是列表”，检查 step()，没有动作时返回 []。标准输出只传协议消息，调试请打印到 sys.stderr。
+- 带 --group 的演示需要先实现 student.py。若提示“动作必须是列表”，检查 step()，没有动作时返回 []。标准输出只传协议消息，调试请打印到 sys.stderr。
 - 先检查 PR 的目标是否为 jwentong/final_project 的 main，再核对机器人评论中的版本号与 git log -1 --oneline。绿色工作流表示评测程序运行成功，分数见评论中的通过数。
 
 ## 成绩
