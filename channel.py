@@ -20,6 +20,7 @@ class Channel:
         self.p = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL if folder else None)
         self.answers = queue.Queue(2)
+        self.starting = bool(folder)
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
@@ -32,7 +33,9 @@ class Channel:
     def __call__(self, event):
         self.p.stdin.write(json.dumps(event).encode() + b"\n")
         self.p.stdin.flush()
-        raw = self.answers.get(timeout=4)
+        # 首次 reset 需等待 Docker 创建容器，业务事件仍执行 4 秒限制。
+        raw = self.answers.get(timeout=45 if self.starting else 4)
+        self.starting = False
         if not raw or len(raw) > 65536:
             raise ValueError("响应缺失或过长")
         return json.loads(raw)
