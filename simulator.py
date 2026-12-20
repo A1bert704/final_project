@@ -65,9 +65,14 @@ def simulate(send, events, mode="custom", trace=False):
             running = {k:v for k,v in running.items() if v[0]!=key}
         elif kind == "request":
             t = e["task"]
+            if t["id"] in submitted:
+                if send(dict(e,mode=mode)) != []:
+                    raise ValueError("重复请求不得再次派发")
+                continue
             live[t["id"]] = t
             submitted[t["id"]] = now
             enqueue(event("tick",t["deadline"],id=t["id"]),-1)
+        cancelling = kind == "cancel" and key in live
         actions = send(dict(e,mode=mode))
         if trace:
             print(e,actions)
@@ -75,6 +80,10 @@ def simulate(send, events, mode="custom", trace=False):
             raise ValueError("动作必须是列表")
         for action in actions:
             op,k,*args = action
+            if k not in live:
+                raise ValueError("任务不存在或已经结束")
+            if cancelling and k == key and op != "cancelled":
+                raise ValueError("取消请求必须返回 cancelled")
             t = live[k]
             if op == "start":
                 node, = args
@@ -89,18 +98,21 @@ def simulate(send, events, mode="custom", trace=False):
                 cost += a["cost"]
                 enqueue(event("done",finish,id=k,agent=node),0)
                 continue
+            if args:
+                raise ValueError("终态动作只包含动作名和任务编号")
             if op == "result" and kind=="done" and k==key and now<t["deadline"]:
                 completed.add(k)
                 latency += (now-submitted[k])/(t["deadline"]-submitted[k])
             elif op == "reject" and k not in running:
                 rejected += 1
-            elif op != "expire" or now<t["deadline"]:
+            elif not ((op == "expire" and now >= t["deadline"]) or
+                      (op == "cancelled" and cancelling and k == key)):
                 raise ValueError("非法终态")
             if k in running:
                 load[running.pop(k)[0]] -= 1
             del live[k]
-        if kind in ("done","tick") and key in live:
-            raise ValueError("未处理回执或超时")
+        if (kind in ("done","tick") or cancelling) and key in live:
+            raise ValueError("未处理回执、超时或取消")
     n, success = len(submitted),len(completed)
     pools = {}
     for e in events:
